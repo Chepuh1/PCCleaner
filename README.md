@@ -37,7 +37,7 @@ Cleanup • Performance • Uninstaller • Backup — in one small app
 - **Backup**: pack files and configs into a `.zip` in one click, with your own folder and archive name (`{date}`, `{time}`, `{pc}`)
 
 **🎨 Look & feel**
-- 5 themes: Classic, GrapheneOS-style, Nord, Light, Graphite & Amber
+- 5 themes: Classic, Graphite, Nord, Light, Graphite & Amber
 - 2 languages: English and Russian
 - Themes and languages switch instantly, with no restart
 - Native Windows 11 look: dark title bar, rounded corners, accent window border

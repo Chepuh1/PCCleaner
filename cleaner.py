@@ -105,7 +105,7 @@ THEMES = {
         "#4a5070", "#2f3650", "#26304f", "#232a44", "#232738",
         "#f472b6", "#22d3ee", "#a78bfa", "#fb923c"),
     "graphene": _palette(
-        "В стиле GrapheneOS", True,
+        "Графит", True,
         "#171717", "#212121", "#2e2e2e", "#3c3c3c", "#ececec", "#a0a0a0",
         "#7cacf8", "#a3c4fa", "#81c995", "#a8dab5", "#fdd663", "#f28b82", "#f6aea9",
         "#0f0f0f", "#2b2b2b", "#6b6b6b", "#3d3d3d",
@@ -721,8 +721,8 @@ EN = {
         'Theme',
     'Стандартная':
         'Classic',
-    'В стиле GrapheneOS':
-        'GrapheneOS style',
+    'Графит':
+        'Graphite',
     'Светлая':
         'Light',
     'Графит и янтарь':
