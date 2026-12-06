@@ -6,9 +6,9 @@
 
 **A free, lightweight Windows cleanup and maintenance tool**
 
-Cleanup • Performance • Uninstaller • Backup — in one small app
+Cleanup • Performance • Game mode • Uninstaller • Startup • Backup — in one small app
 
-[Download](https://github.com/Chepuh1/PCCleaner/releases/latest) · [Русская версия](README.ru.md)
+[Download](https://github.com/Chepuh1/PCCleaner/releases/latest) · [Русская версия](README.ru.md) · [What's new](CHANGELOG.md)
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)
@@ -31,33 +31,41 @@ Cleanup • Performance • Uninstaller • Backup — in one small app
 - Live CPU, GPU and RAM load
 - Free up RAM by trimming user programs' working sets. Windows processes, antivirus and anti-cheat are left alone.
 - **Game mode**: Ultimate Performance power plan, Windows Game Mode, fewer visual effects. One more click restores everything.
+  - **Turns on by itself** when a game from your list starts, and restores settings after you quit
+  - **Per-game profiles**: pick which tweaks to apply for each game
+  - **Graphics card per game** — run games on the powerful GPU of a laptop with two graphics cards
+  - **Find games** that Windows already knows about, or add any `.exe`
+  - **Hardware-accelerated GPU scheduling** on/off, with the real state from the driver
 
 **📁 File manager**
 - **Programs**: uninstall programs, games and Microsoft Store apps, with silent uninstall where supported
+- **Startup**: everything that starts with Windows — registry (incl. 32-bit), Startup folders and Store apps. Turn items off and on like Task Manager does: nothing is deleted. Optionally start PCCleaner with Windows, minimized.
 - **Backup**: pack files and configs into a `.zip` in one click, with your own folder and archive name (`{date}`, `{time}`, `{pc}`)
 
 **🎨 Look & feel**
 - 5 themes: Classic, Graphite, Nord, Light, Graphite & Amber
 - 2 languages: English and Russian
 - Themes and languages switch instantly, with no restart
-- Native Windows 11 look: dark title bar, rounded corners, accent window border
+- Native Windows 11 look: dark title bar in the theme color, rounded corners, accent window border
 
 ## Screenshots
 
-| Performance | About |
+| Performance and game mode | Startup |
 |---|---|
-| <img src="docs/screenshots/en_perf.png" width="400"> | <img src="docs/screenshots/en_about.png" width="400"> |
+| <img src="docs/screenshots/en_perf.png" width="400"> | <img src="docs/screenshots/en_startup.png" width="400"> |
 
-**Themes**
-
-<img src="docs/screenshots/en_themes.png" width="760" alt="Themes">
+| About | Themes |
+|---|---|
+| <img src="docs/screenshots/en_about.png" width="400"> | <img src="docs/screenshots/en_themes.png" width="400"> |
 
 ## Download & run
 
-1. Download `PCCleaner_x64.exe` from [Releases](https://github.com/Chepuh1/PCCleaner/releases/latest).
-2. Run it. No installation needed.
+From [Releases](https://github.com/Chepuh1/PCCleaner/releases/latest) download one of:
 
-Some actions (Windows temp files, Prefetch, deep memory cleanup, force-deleting protected files) need administrator rights. Use the **Administrator rights** button in the app.
+- **`PCCleaner_x64_<version>.zip`** — recommended. Extract it anywhere and run `PCCleaner.exe`. Starts almost instantly.
+- **`PCCleaner_x64.exe`** — a single file, no extraction needed. Starts 1–2 seconds slower because it unpacks itself to a temp folder on every launch.
+
+No installation needed. Some actions (Windows temp files, Prefetch, deep memory cleanup, force-deleting protected files, startup entries for all users, hardware GPU scheduling) need administrator rights — use the **Administrator rights** button in the app.
 
 > **Windows SmartScreen / antivirus warning.** The `.exe` isn't code-signed, so Windows may show "Windows protected your PC". Click **More info → Run anyway**. Some antivirus programs also flag apps packed with PyInstaller by mistake. If you'd rather not trust the binary, run from source or build it yourself (see below).
 
@@ -70,16 +78,40 @@ pip install -r requirements.txt   # Pillow, for smooth anti-aliased graphics
 python cleaner.py
 ```
 
+Options: `--minimized` (start minimized, as used by "Start with Windows"), `--debug` (detailed log), `--keep-ide` (don't detach from the console / IDE).
+
 ## Build the .exe
 
 Run `build_exe_x64.bat` (requires 64-bit Python, installed with `py install 3-64`). The script:
-- creates a `.venv64` environment
-- installs PyInstaller and Pillow
-- builds `dist\PCCleaner_x64.exe` with the app icon
+- creates a `.venv64` environment and installs PyInstaller and Pillow
+- runs the automated tests and stops if any of them fail
+- builds `dist\PCCleaner\PCCleaner.exe` (folder build) and the archive `dist\PCCleaner_x64_<version>.zip`
+
+`build_exe_x64.bat onefile` builds a single `dist\PCCleaner_x64.exe` instead.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v   # or run_tests.bat
+```
+
+The tests cover the cleanup engine (system folder protection, whitelist, scanning and deleting in temp folders), game profiles and automatic game mode, graphics card settings, startup entries and icons. They don't touch your settings or Windows configuration.
+
+## Project structure
+
+```
+cleaner.py          entry point
+pcc/
+  engine/           cleanup: categories, whitelist, system protection, scan, delete, backup
+  system/           game mode, games and GPUs, monitoring, memory, programs, startup
+  ui/               tkinter interface: theme, widgets, windows; ui/pages — tabs of the main window
+tests/              automated tests (unittest)
+tools/              build helpers
+```
 
 ## Settings & data
 
-Settings (theme, language, whitelist, backup list) are stored in `%APPDATA%\PCCleaner\state.json`. The app doesn't send any data anywhere.
+Settings (theme, language, whitelist, backup list, game profiles) are stored in `%APPDATA%\PCCleaner\state.json`, the error log in `%APPDATA%\PCCleaner\logs\`. Game mode, graphics card and startup changes use standard Windows settings and can be reverted from the app. The app doesn't send any data anywhere.
 
 ## Feedback
 
@@ -88,7 +120,7 @@ Found a bug or have an idea? [Open an issue](https://github.com/Chepuh1/PCCleane
 - Instagram: [@cheeb15](https://www.instagram.com/cheeb15/)
 - E-mail: dimaborovkov68@gmail.com
 
-When reporting a bug, the **About → Copy system info** button copies your app, Windows and Python versions.
+When reporting a bug, the **About → Copy system info** button copies your app, Windows and Python versions. Attaching `%APPDATA%\PCCleaner\logs\pccleaner.log` helps too.
 
 ## License
 
